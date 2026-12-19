@@ -221,12 +221,12 @@ body{text-transform:none}input,select,textarea{text-transform:none}input[type=pa
 const SUPABASE_URL='https://bwbghcmvuhggxijxwqxa.supabase.co';
 const CHAVE='sb_publishable_wFSsjgoUYMwgaq8ArxthyA_5RFVwPl7';
 const $=id=>document.getElementById(id);
-let sessao=null;localStorage.removeItem('maroso-sessao');
+let sessao=null;try{sessao=JSON.parse(localStorage.getItem('maroso-sessao')||'null')}catch(e){}function salvarSessao(){if(sessao)localStorage.setItem('maroso-sessao',JSON.stringify(sessao))}
 
 // Tema claro padrão, alterna e lembra a escolha
 function aplicarTema(t){document.documentElement.dataset.theme=t;$('btnTema').textContent=t==='dark'?'Tema claro':'Tema escuro';localStorage.setItem('maroso-tema',t)}
 function alternarTema(){aplicarTema(document.documentElement.dataset.theme==='dark'?'light':'dark')}
-aplicarTema(localStorage.getItem('maroso-tema')||'light');
+aplicarTema(localStorage.getItem('maroso-tema')||'light');if(sessao&&sessao.access_token)setTimeout(()=>mostrarApp(),100);
 
 async function api(caminho,opcoes={}){
   const r=await fetch(SUPABASE_URL+caminho,{...opcoes,headers:{apikey:CHAVE,Authorization:'Bearer '+(sessao?.access_token||CHAVE),'Content-Type':'application/json',...(opcoes.headers||{})}});
@@ -235,7 +235,7 @@ async function api(caminho,opcoes={}){
 }
 async function renovar(){
   const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:CHAVE,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:sessao.refresh_token})});
-  if(r.ok){sessao=await r.json()}
+  if(r.ok){sessao=await r.json();salvarSessao()}
 }
 async function esqueciSenha(e){e.preventDefault();const id=$('email').value.trim();if(!id.includes('@')){alert('Esqueceu a senha? Fale com a administração para redefinir.');return}const r=await fetch(SUPABASE_URL+'/auth/v1/recover',{method:'POST',headers:{apikey:CHAVE,'Content-Type':'application/json'},body:JSON.stringify({email:id})});alert(r.ok?'Enviamos um link de redefinição para seu e-mail.':'Não consegui enviar o link agora.')}
 const SENHA_PADRAO='Maroso@123';
@@ -243,7 +243,7 @@ async function primeiroAcesso(cpf,emailGerado){
  const r=await fetch(SUPABASE_URL+'/auth/v1/signup',{method:'POST',headers:{apikey:CHAVE,'Content-Type':'application/json'},body:JSON.stringify({email:emailGerado,password:SENHA_PADRAO})});
  const d=await r.json().catch(()=>({}));
  if(!r.ok||!d.access_token)throw new Error('Primeiro acesso não liberado. Fale com a administração.');
- sessao=d;await api('/rest/v1/rpc/vincular_primeiro_acesso',{method:'POST',body:JSON.stringify({p_cpf:cpf})});mostrarApp();
+ sessao=d;salvarSessao();await api('/rest/v1/rpc/vincular_primeiro_acesso',{method:'POST',body:JSON.stringify({p_cpf:cpf})});mostrarApp();
 }
 async function entrar(e){
   e.preventDefault();$('erroLogin').style.display='none';
@@ -259,7 +259,7 @@ async function entrar(e){
     const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:CHAVE,'Content-Type':'application/json'},body:JSON.stringify({email:emailLogin,password:$('senha').value})});
     const dados=await r.json();
     if(!r.ok){const cpf2=$('email').value.replace(/\D/g,'');if($('senha').value===SENHA_PADRAO&&cpf2.length===11){await primeiroAcesso(cpf2,emailLogin);return}throw new Error(r.status===400?'CPF/e-mail ou senha incorretos.':'Erro ao entrar.');}
-    sessao=dados;mostrarApp();
+    sessao=dados;salvarSessao();mostrarApp();
   }catch(err){$('erroLogin').textContent='Não consegui entrar: '+(err.message==='Failed to fetch'?'Sem conexão com o servidor.':err.message);$('erroLogin').style.display='block'}
 }
 function sair(){if(!confirm('Tem certeza que quer sair do Maroso Transportes?'))return;sessao=null;localStorage.removeItem('maroso-sessao');location.reload()}
@@ -762,5 +762,5 @@ function mascaraPeso(el){let v=el.value.replace(/[^\d,]/g,'');let p=v.split(',')
 function mascaraValor(el){let v=el.value.replace(/\D/g,'');el.value=v?(Number(v)/100).toLocaleString('pt-BR',{minimumFractionDigits:2}):''}
 document.addEventListener('input',e=>{const id=e.target.id||'';if(/cpf/i.test(id))mascaraCPF(e.target);else if(id==='placa')mascaraPlaca(e.target);else if(/telefone/i.test(id))mascaraTel(e.target);else if(id==='peso')mascaraPeso(e.target);else if(id==='valor'&&!e.target.readOnly)mascaraValor(e.target)});
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script><div style="text-align:center;font-size:11px;opacity:.6;padding:8px">Maroso Transportes v2026.12.19-saida-com-numero</div></body>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script><div style="text-align:center;font-size:11px;opacity:.6;padding:8px">Maroso Transportes v2026.12.19-manter-logado</div></body>
 </html>

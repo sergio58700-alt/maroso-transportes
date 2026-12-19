@@ -344,7 +344,7 @@ async function cadastrarMotorista(e){
 }
 const REGRAS_OPERACAO={
 'BRF':'Recibo de saída R$ 100,00. R$ 50/tonelada caso o motorista descarregue.',
-'COCAMAR':'Valor fixo R$ 180,00 a saída.',
+'COCAMAR':'Valor fixo R$ 190,00 a saída.',
 'JBS Apucarana':'Valor fixo R$ 190,00 a saída.',
 'FRIMESA':'Valor fixo R$ 200,00 a saída.',
 'Minerva Araraquara':'A5: até 3.700 kg R$ 165 · 3.701–5.499 kg R$ 330 · 5.500+ kg R$ 380. DS: R$ 165 + R$ 20 contagem. Saída de R$ 165 tem direito a chapa.',
@@ -361,7 +361,7 @@ function alternarCamposDescarga(){
 }
 function sugerirValorDescarga(){
   const op=$('operacao').value;const peso=parseFloat(($('peso').value||'').replace(/\./g,'').replace(',','.'))||0;
-  const fixos={'DIST. COCAMAR':180,'DIST. - JBS APUCARANA':190,'DIST. - FRIMESA':200};const cat=$('categoria').options[$('categoria').selectedIndex]?.text||'';if(/cliente/i.test(cat)){$('valor').value='';return}
+  const fixos={'DIST. COCAMAR':190,'DIST. - JBS APUCARANA':190,'DIST. - FRIMESA':200};const cat=$('categoria').options[$('categoria').selectedIndex]?.text||'';if(/cliente/i.test(cat)){$('valor').value='';return}
   let v=null;
   if(fixos[op])v=fixos[op];
   else if(op==='JBS Barretos'&&peso)v=Math.max(200,peso/1000*45);
@@ -721,5 +721,5 @@ function mascaraPeso(el){let v=el.value.replace(/\D/g,'');el.value=v?Number(v).t
 function mascaraValor(el){let v=el.value.replace(/\D/g,'');el.value=v?(Number(v)/100).toLocaleString('pt-BR',{minimumFractionDigits:2}):''}
 document.addEventListener('input',e=>{const id=e.target.id||'';if(/cpf/i.test(id))mascaraCPF(e.target);else if(id==='placa')mascaraPlaca(e.target);else if(/telefone/i.test(id))mascaraTel(e.target);else if(id==='peso')mascaraPeso(e.target);else if(id==='valor'&&!e.target.readOnly)mascaraValor(e.target)});
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script><div style="text-align:center;font-size:11px;opacity:.6;padding:8px">Maroso Transportes v2026.12.19-sino-login</div></body>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script><div style="text-align:center;font-size:11px;opacity:.6;padding:8px">Maroso Transportes v2026.12.19-cocamar-recibos</div></body>
 </html>

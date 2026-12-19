@@ -302,7 +302,7 @@ async function trocarSenha(e){
 async function mostrarApp(){
   if(!sessao)return;
   $('telaLogin').style.display='none';$('telaApp').style.display='block';
-  $('usuarioLogado').textContent=sessao.user?.email||'';$('btnMenu').style.display='block';$('btnSino').style.display='block';if(window.innerWidth<=820||localStorage.getItem('maroso-menu')==='fechado')document.querySelector('.layout').classList.add('menu-fechado');
+  $('usuarioLogado').textContent=sessao.user?.email||'';$('btnMenu').style.display='block';$('btnSino').style.display='block';atualizarSino();if(window.innerWidth<=820||localStorage.getItem('maroso-menu')==='fechado')document.querySelector('.layout').classList.add('menu-fechado');
   await carregarMeuPerfil();await verificarSenhaPadrao();await Promise.all([carregarCategorias(),carregarMotoristas()]);await carregarOperacoes();await carregarMeuCadastro();alternarCamposDescarga();await carregarSolicitacoes();
 }
 async function carregarCategorias(){
@@ -683,9 +683,11 @@ setInterval(()=>{if(sessao&&meuPerfil==='motorista'&&!document.hidden)carregarSo
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sessao&&meuPerfil==='motorista')carregarSolicitacoes()});
 
 function erroAjuda(m){const el=$('avisoMotorista');if(el){el.style.display='block';el.innerHTML=m+'<br><a href="https://wa.me/5544991141790?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20no%20aplicativo%20Maroso%20Transportes." target="_blank" style="color:#0e7c86">Falar com o administrador no WhatsApp</a>'}alert(m+' Fale com o administrador no WhatsApp pelo menu Ajuda.')}
+
+function atualizarSino(){const b=$('btnSino');if(!b)return;const ativo=('Notification' in window)&&Notification.permission==='granted';b.style.background=ativo?'#f26522':'';b.style.color=ativo?'#fff':'#9aa3ad';b.title=ativo?'Notificações ativadas':'Notificações desativadas — toque para ativar';b.setAttribute('aria-label',b.title)}
 async function ativarAvisos(){
   if(!('Notification' in window)){alert('Este aparelho não suporta avisos.');return}
-  const p=await Notification.requestPermission();
+  const p=await Notification.requestPermission();atualizarSino();
   if(p!=='granted'){alert('Aviso não autorizado. Libera a notificação nas configurações do navegador.');return}
   const ok=await mostrarNotificacaoCelular(['Avisos ativados! Você vai ser avisado quando aprovarem, recusarem, pedirem ajuste ou pagarem.']);
   if(ok)alert('Avisos ativados! Mandei um aviso de teste para o seu celular. Confere se ele apareceu.');
@@ -721,5 +723,5 @@ function mascaraPeso(el){let v=el.value.replace(/\D/g,'');el.value=v?Number(v).t
 function mascaraValor(el){let v=el.value.replace(/\D/g,'');el.value=v?(Number(v)/100).toLocaleString('pt-BR',{minimumFractionDigits:2}):''}
 document.addEventListener('input',e=>{const id=e.target.id||'';if(/cpf/i.test(id))mascaraCPF(e.target);else if(id==='placa')mascaraPlaca(e.target);else if(/telefone/i.test(id))mascaraTel(e.target);else if(id==='peso')mascaraPeso(e.target);else if(id==='valor'&&!e.target.readOnly)mascaraValor(e.target)});
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script><div style="text-align:center;font-size:11px;opacity:.6;padding:8px">Maroso Transportes v2026.12.19-cocamar-recibos</div></body>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script><div style="text-align:center;font-size:11px;opacity:.6;padding:8px">Maroso Transportes v2026.12.19-sino-ativo</div></body>
 </html>
